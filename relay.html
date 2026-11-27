@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><title>relay</title>
+<script>
+// Página auxiliar: entrega um arquivo desta pasta à janela que a abriu (Meta Business Suite).
+const ALLOWED = 'https://business.facebook.com';
+window.addEventListener('message', async e => {
+  if (e.origin !== ALLOWED || !e.data || e.data.type !== 'get') return;
+  try {
+    const r = await fetch(e.data.name);
+    const b = await r.blob();
+    e.source.postMessage({type:'file', id:e.data.id, name:e.data.name, blob:b, status:r.status}, ALLOWED);
+  } catch (err) { e.source.postMessage({type:'error', id:e.data.id, msg:String(err)}, ALLOWED); }
+});
+parent.postMessage({type:'ready'}, ALLOWED);
+</script>
